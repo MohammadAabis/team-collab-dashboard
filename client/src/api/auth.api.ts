@@ -1,29 +1,23 @@
-import axios from "axios";
-
-import apiURL from "./config";
+import axiosClient from "./axiosClient";
 import type { RegisterFormData } from "../types/auth";
 
-export const api = axios.create({
-  baseURL: apiURL + "/auth",
-});
-
-
 export const RegisterUser = async (data: RegisterFormData) => {
-  const respData = await api.post("/register", data)
-  return respData.data;
+  const resp = await axiosClient.post("/auth/register", data);
+  return resp.data;
 };
 
-export const LoginUser = async (email: string, password: string) =>{
-  const respData = await api.post("/login", {email, password});
-  return respData.data;
-}
+export const LoginUser = async (email: string, password: string) => {
+  const resp = await axiosClient.post("/auth/login", { email, password });
+  return resp.data;
+};
 
-export const logoutUser = async () =>{
-  const respData = await api.post("/logout");
-  return respData.data;
-}
+export const logoutUser = async () => {
+  const resp = await axiosClient.post("/auth/logout");
+  return resp.data;
+};
 
 export const refreshToken = async () => {
-const respData = await api.post("/refresh");
-return respData.data
-}
+  const resp = await axiosClient.post("/auth/refresh");
+  return resp.data;
+};
+
