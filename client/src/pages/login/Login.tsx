@@ -1,15 +1,15 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
 import type { RegisterFormData as LoginData } from "../../types/auth";
 import { LoginUser } from "../../api/auth.api";
-import { AuthContext } from "../../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 
 import "./login.css";
 
 const Login = () => {
-  const auth = useContext(AuthContext)
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const {
@@ -18,30 +18,24 @@ const Login = () => {
     formState: { errors },
   } = useForm<LoginData>();
 
-  const onSubmit = (data: LoginData) => {
+  const onSubmit = async (data: LoginData) => {
     if (!data.email || !data.password) {
       setMessage("Please fill all required fields!");
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
-    } else {
-      LoginUser(data.email, data.password)
-        .then((resp) => {
-          setMessage(resp.message);
-          setTimeout(() => {
-            setMessage("");
-          }, 3000);
+      setTimeout(() => setMessage(""), 3000);
+      return;
+    }
 
-          auth.login(resp.accessToken, resp.user);
+    try {
+      const resp = await LoginUser(data.email, data.password);
+      setMessage(resp.message);
 
-          navigate("/dashboard")
-        })
-        .catch((err) => {
-          setMessage(err.response.data.message);
-          setTimeout(() => {
-            setMessage("");
-          }, 3000);
-        });
+      // Store token + user in AuthContext
+      login(resp.accessToken, resp.user);
+
+      navigate("/dashboard");
+    } catch (err: any) {
+      setMessage(err.response?.data?.message || "Login failed");
+      setTimeout(() => setMessage(""), 3000);
     }
   };
 
@@ -93,7 +87,7 @@ const Login = () => {
         <div className="not-member">
           <p>
             Not a member?
-            <a href="register">&nbsp;Sign up</a>
+            <a href="/register">&nbsp;Sign up</a>
           </p>
         </div>
       </form>
