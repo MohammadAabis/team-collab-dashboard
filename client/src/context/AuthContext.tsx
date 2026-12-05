@@ -5,7 +5,7 @@ import {
   useEffect,
   useCallback,
 } from "react";
-import axiosClient from "../api/axiosClient";
+import axiosClient, {setOnTokenRefreshed} from "../api/axiosClient";
 import { logoutUser, refreshToken } from "../api/auth.api";
 
 type User = {
@@ -68,16 +68,17 @@ export const AuthProvider = ({
 
   // Wire up the refresh callback so the interceptor can update our state
   useEffect(() => {
-    (axiosClient as any)._onTokenRefreshed = (
-      newToken: string | null,
-      newUser: User | null
-    ) => {
-      setAccessToken(newToken);
+    const handleRefresh = (token: string | null, newUser: User | null) => {
+      setAccessToken(token);
       setUser(newUser);
-    };
+    }
 
+    // Give the function to axiosClient
+    setOnTokenRefreshed(handleRefresh);
+
+    // Cleanup on unmount
     return () => {
-      (axiosClient as any)._onTokenRefreshed = null;
+      setOnTokenRefreshed(null);
     };
   }, []);
 
